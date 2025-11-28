@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>友智識小店 - SMART AGE TechConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #FF8C42 0%, #FF6B35 50%, #F28C38 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 120px; /* ✅ 預留總計空間 */
+        }
+
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(255, 140, 66, 0.3);
+            overflow: hidden;
+            min-height: calc(100vh - 140px); /* ✅ 確保內容可滾動 */
+        }
+
+        .logo-header {
+            background: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid #FF6B35;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 140, 66, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .logo-header > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-logo {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F39C12 50%, #E67E22 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            animation: logoFloat 3s ease-in-out infinite;
+            font-size: 60px;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 2px;
+        }
+
+        .sub-brand {
+            font-size: 14px;
+            color: #FF6B35;
+            font-weight: 600;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #FF6B35, #F39C12);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .total-price {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .order-tabs {
+            display: flex;
+            background: #FFF8F0;
+            border-bottom: 1px solid #FFE5CC;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #7F8C8D;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #FF6B35;
+            border-bottom: 3px solid #FF6B35;
+            font-weight: bold;
+        }
+
+        .menu-wrapper {
+            height: calc(100vh - 280px); /* ✅ 固定高度 + 可滾動 */
+            overflow-y: auto;
+            background: #FFF8F0;
+            padding: 20px;
+            -webkit-overflow-scrolling: touch; /* ✅ iOS流暢滾動 */
+        }
+
+        .menu-section {
+            display: none;
+        }
+
+        .menu-section.active {
+            display: block !important;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #E67E22;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FF6B35;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #FFE5CC;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.1);
+            gap: 10px;
+        }
+
+        /* 橫向項目 */
+        .menu-item.horizontal {
+            min-height: 160px !important;
+            padding: 15px !important;
+        }
+
+        .menu-item.horizontal .item-top {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            width: 100% !important;
+            margin-bottom: 12px !important;
+            padding-bottom: 12px !important;
+            border-bottom: 2px solid #FFE5CC !important;
+        }
+
+        .menu-item.horizontal .item-info {
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+
+        .menu-item.horizontal .item-info h3 {
+            font-size: 16px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            margin: 0 !important;
+            color: #2C3E50 !important;
+            font-weight: bold !important;
+        }
+
+        .menu-item.horizontal .quantity-selector {
+            flex-shrink: 0 !important;
+            background: linear-gradient(135deg, #FF6B35, #F39C12) !important;
+            padding: 10px 14px !important;
+            border-radius: 25px !important;
+        }
+
+        /* 加配區域 */
+        .menu-item.horizontal .addons-section {
+            width: 100% !important;
+            padding: 12px !important;
+            background: #FFF5E6 !important;
+            border: 2px solid #FF6B35 !important;
+            border-radius: 12px !important;
+            margin: 0 !important;
+            min-height: 70px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+            position: relative !important;
+        }
+
+        .menu-item.horizontal .addons-section::before {
+            content: "☕ 加配選項" !important;
+            position: absolute !important;
+            top: -10px !important;
+            left: 12px !important;
+            background: #FF6B35 !important;
+            color: white !important;
+            padding: 4px 12px !important;
+            border-radius: 20px !important;
+            font-size: 12px !important;
+            font-weight: bold !important;
+        }
+
+        .addon-item {
+            display: flex !important;
+            align-items: center !important;
+            padding: 12px 16px !important;
+            background: white !important;
+            border-radius: 10px !important;
+            border: 2px solid #FFE5CC !important;
+            transition: all 0.2s !important;
+            margin: 0 !important;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1) !important;
+        }
+
+        .addon-item:hover {
+            background: #FFF8F0 !important;
+            border-color: #FF6B35 !important;
+            transform: translateX(4px) !important;
+        }
+
+        .addon-checkbox {
+            width: 22px !important;
+            height: 22px !important;
+            accent-color: #FF6B35 !important;
+            margin-right: 14px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .addon-info {
+            flex: 1 !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .addon-name {
+            font-size: 15px !important;
+            color: #2C3E50 !important;
+            font-weight: 600 !important;
+        }
+
+        .addon-price {
+            font-size: 15px !important;
+            color: #FF6B35 !important;
+            font-weight: bold !important;
+        }
+
+        /* 菠蘿包特別間距 */
+        .menu-item.pineapple-spacing {
+            margin-bottom: 82px !important;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.2);
+            border-color: #FF6B35;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: white;
+            color: #FF6B35;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .qty-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .qty-display {
+            font-weight: bold;
+            min-width: 25px;
+            text-align: center;
+            color: white;
+            font-size: 16px;
+            background: linear-gradient(135deg, #FF6B35, #F39C12);
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .item-info {
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .item-info h3 {
+            font-size: 16px;
+            color: #2C3E50;
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            font-size: 12px;
+            color: #7F8C8D;
+        }
+
+        /* ✅ 總計 - 固定底部 + 動畫 */
+        .order-summary {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px);
+            max-width: 400px;
+            background: linear-gradient(135deg, #FF6B35, #F39C12);
+            padding: 20px;
+            box-shadow: 0 -10px 30px rgba(255, 107, 53, 0.4);
+            border-radius: 20px;
+            color: white;
+            z-index: 1000;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+
+        .summary-total {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: #FF6B35;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .checkout-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 5px;
+                padding-bottom: 110px;
+            }
+            .order-summary {
+                bottom: 5px;
+                width: calc(100% - 10px);
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- LOGO -->
+        <div class="logo-header">
+            <div class="main-logo">👴👵</div>
+            <div class="brand-title">友智識小店</div>
+            <div class="sub-brand">SMART AGE TechConnect</div>
+        </div>
+
+        <!-- Header -->
+        <div class="app-header">
+            <h1>🥞 長者小食專區</h1>
+            <div class="total-price" id="totalPrice">HK$ 0</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="order-tabs">
+            <button class="tab-btn active" onclick="switchTab('breakfast')">🍞 小食</button>
+            <button class="tab-btn" onclick="switchTab('drinks')">🥤 野飲</button>
+        </div>
+
+        <!-- ✅ 可滾動菜單區域 -->
+        <div class="menu-wrapper" id="menuWrapper">
+            <!-- 小食 -->
+            <div class="menu-section active" id="breakfast">
+                <div class="category-title">🍮 經典小食</div>
+                
+                <div class="menu-item" data-item="egg-tart" data-price="12">
+                    <div class="item-info">
+                        <h3>葡撻</h3>
+                        <p>酥脆熱辣蛋撻</p>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <span class="qty-display">0</span>
+                        <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="menu-item horizontal" data-item="french-toast" data-price="18">
+                    <div class="item-top">
+                        <div class="item-info">
+                            <h3>厚片法式多士</h3>
+                        </div>
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                            <span class="qty-display">0</span>
+                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="addons-section">
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'extra-butter', 5, 'french-toast')">
+                            <div class="addon-info">
+                                <span class="addon-name">加牛油</span>
+                                <span class="addon-price">+HK$ 5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-title">🥪 單點</div>
+                
+                <div class="menu-item" data-item="sandwich" data-price="25">
+                    <div class="item-info">
+                        <h3>火腿芝士三文治</h3>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <span class="qty-display">0</span>
+                        <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-item="mai-pei" data-price="20">
+                    <div class="item-info">
+                        <h3>麥皮</h3>
+                        <p>香脆可口麥皮</p>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <span class="qty-display">0</span>
+                        <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-item="western-toast" data-price="22">
+                    <div class="item-info">
+                        <h3>西多士</h3>
+                        <p>經典西式厚多士</p>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <span class="qty-display">0</span>
+                        <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="menu-item horizontal pineapple-spacing" data-item="pineapple-bun" data-price="15">
+                    <div class="item-top">
+                        <div class="item-info">
+                            <h3>港式經典菠蘿包夾牛油</h3>
+                        </div>
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                            <span class="qty-display">0</span>
+                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="addons-section">
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'extra-butter-pineapple', 3, 'pineapple-bun')">
+                            <div class="addon-info">
+                                <span class="addon-name">加多片牛油</span>
+                                <span class="addon-price">+HK$ 3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 野飲 -->
+            <div class="menu-section" id="drinks">
+                <div class="category-title">🍵 港式野飲</div>
+                
+                <div class="menu-item horizontal" data-item="milk-tea" data-price="18">
+                    <div class="item-top">
+                        <div class="item-info">
+                            <h3>港式奶茶 經典絲襪奶茶</h3>
+                        </div>
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                            <span class="qty-display">0</span>
+                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="addons-section">
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'less-sugar', 0, 'milk-tea')">
+                            <div class="addon-info">
+                                <span class="addon-name">少糖</span>
+                                <span class="addon-price">免費</span>
+                            </div>
+                        </div>
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'less-ice', 0, 'milk-tea')">
+                            <div class="addon-info">
+                                <span class="addon-name">少冰</span>
+                                <span class="addon-price">免費</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-item="lemon-tea" data-price="20">
+                    <div class="item-info">
+                        <h3>檸茶</h3>
+                        <p>新鮮檸檬紅茶</p>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <span class="qty-display">0</span>
+                        <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="category-title">☕ 咖啡</div>
+                
+                <div class="menu-item horizontal" data-item="latte" data-price="28">
+                    <div class="item-top">
+                        <div class="item-info">
+                            <h3>奶咖</h3>
+                        </div>
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                            <span class="qty-display">0</span>
+                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="addons-section">
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'less-sugar-coffee', 0, 'latte')">
+                            <div class="addon-info">
+                                <span class="addon-name">少糖</span>
+                                <span class="addon-price">免費</span>
+                            </div>
+                        </div>
+                        <div class="addon-item">
+                            <input type="checkbox" class="addon-checkbox" onchange="toggleAddon(this, 'less-ice-coffee', 0, 'latte')">
+                            <div class="addon-info">
+                                <span class="addon-name">少冰</span>
+                                <span class="addon-price">免費</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ 總計 - 永遠不擋菜單 -->
+    <div class="order-summary">
+        <div id="orderItems"></div>
+        <div class="summary-total">
+            <span>總計</span>
+            <span id="finalTotal">HK$ 0</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" disabled>
+            🛒 確認訂單
+        </button>
+    </div>
+
+    <script>
+        let currentTab = 'breakfast';
+        let order = {};
+        let addons = {};
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.menu-section').forEach(section => {
+                section.classList.remove('active');
+                section.style.display = 'none';
+            });
+            
+            const targetSection = document.getElementById(tab);
+            targetSection.classList.add('active');
+            targetSection.style.display = 'block';
+            
+            // ✅ 切換後滾動到頂部
+            document.getElementById('menuWrapper').scrollTop = 0;
+        }
+
+        function changeQty(button, delta) {
+            const menuItem = button.closest('.menu-item');
+            const qtyDisplay = menuItem.querySelector('.qty-display');
+            const itemId = menuItem.dataset.item;
+            const price = parseInt(menuItem.dataset.price);
+            
+            let currentQty = parseInt(qtyDisplay.textContent);
+            let newQty = currentQty + delta;
+            
+            if (newQty < 0) newQty = 0;
+            
+            qtyDisplay.textContent = newQty;
+            const minusBtn = menuItem.querySelector('.qty-btn:first-child');
+            minusBtn.disabled = newQty === 0;
+            
+            if (newQty > 0) {
+                if (!order[itemId]) {
+                    order[itemId] = {
+                        qty: 0,
+                        price: price,
+                        name: menuItem.querySelector('h3').textContent
+                    };
+                }
+                order[itemId].qty = newQty;
+                if (addons[itemId]) {
+                    order[itemId].addons = addons[itemId];
+                }
+            } else {
+                delete order[itemId];
+                delete addons[itemId];
+            }
+            
+            updateOrderSummary();
+        }
+
+        function toggleAddon(checkbox, addonId, addonPrice, itemId) {
+            const menuItem = checkbox.closest('.menu-item');
+            const actualItemId = itemId || menuItem.dataset.item;
+            
+            if (!addons[actualItemId]) addons[actualItemId] = {};
+            
+            if (checkbox.checked) {
+                addons[actualItemId][addonId] = addonPrice;
+            } else {
+                delete addons[actualItemId][addonId];
+            }
+            
+            if (Object.keys(addons[actualItemId]).length === 0) {
+                delete addons[actualItemId];
+            }
+            
+            if (order[actualItemId]) {
+                order[actualItemId].addons = addons[actualItemId];
+                updateOrderSummary();
+            }
+        }
+
+        function updateOrderSummary() {
+            const orderItems = document.getElementById('orderItems');
+            const finalTotal = document.getElementById('finalTotal');
+            const totalPrice = document.getElementById('totalPrice');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            let total = 0;
+            let html = '';
+            
+            for (let itemId in order) {
+                const item = order[itemId];
+                let subtotal = item.qty * item.price;
+                let addonText = '';
+                
+                if (item.addons) {
+                    for (let addonId in item.addons) {
+                        if (item.addons[addonId] >= 0) {
+                            if (item.addons[addonId] > 0) {
+                                subtotal += item.addons[addonId];
+                            }
+                            let addonName = addonId.replace('extra-', '').replace('butter-pineapple', '多片牛油')
+                                                 .replace('less-sugar-coffee', '少糖').replace('less-ice-coffee', '少冰');
+                            addonText += ` +${addonName}`;
+                        }
+                    }
+                }
+                
+                total += subtotal;
+                html += `
+                    <div class="summary-item">
+                        <span>${item.name} ×${item.qty}${addonText}</span>
+                        <span>HK$ ${subtotal}</span>
+                    </div>
+                `;
+            }
+            
+            orderItems.innerHTML = html;
+            finalTotal.textContent = `HK$ ${total}`;
+            totalPrice.textContent = `HK$ ${total}`;
+            
+            checkoutBtn.disabled = total === 0;
+            checkoutBtn.textContent = total === 0 ? '🛒 確認訂單' : `🛒 結帳 HK$ ${total}`;
+        }
+
+        function checkout() {
+            if (Object.keys(order).length === 0) return;
+            
+            let orderText = '🎉 友智識小店 訂單確認\n\n🧾 您的訂單：\n\n';
+            let total = 0;
+            
+            for (let itemId in order) {
+                const item = order[itemId];
+                let subtotal = item.qty * item.price;
+                let addonText = '';
+                
+                if (item.addons) {
+                    for (let addonId in item.addons) {
+                        if (item.addons[addonId] >= 0) {
+                            if (item.addons[addonId] > 0) {
+                                subtotal += item.addons[addonId];
+                            }
+                            let addonName = addonId.replace('extra-', '').replace('butter-pineapple', '多片牛油')
+                                                 .replace('less-sugar-coffee', '少糖').replace('less-ice-coffee', '少冰');
+                            addonText += ` +${addonName}`;
+                        }
+                    }
+                }
+                
+                total += subtotal;
+                orderText += `• ${item.name} ×${item.qty}${addonText}  HK$ ${subtotal}\n`;
+            }
+            
+            orderText += `\n💰 總計：HK$ ${total}\n✅ 訂單已送出！\n⏰ 請到櫃檯取餐～\n📱 SMART AGE TechConnect 感謝您！`;
+            
+            if (confirm(orderText)) {
+                order = {};
+                addons = {};
+                document.querySelectorAll('.qty-display').forEach(el => el.textContent = '0');
+                document.querySelectorAll('.addon-checkbox').forEach(el => el.checked = false);
+                document.querySelectorAll('.qty-btn').forEach(btn => btn.disabled = false);
+                updateOrderSummary();
+                alert('✅ 訂單成功！請到櫃檯取餐～');
+            }
+        }
+
+        // ✅ 頁面載入時確保可滾動
+        window.addEventListener('load', function() {
+            updateOrderSummary();
+            document.getElementById('menuWrapper').scrollTop = 0;
+        });
+
+        updateOrderSummary();
+    </script>
+</body>
+</html>
